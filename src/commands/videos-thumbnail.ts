@@ -24,7 +24,9 @@ export function seconds(value: string): number {
 		parts.slice(1).some((part) => Number(part) >= 60)
 	)
 		usage("--at must be seconds (83.5) or a time like 1:23 or 1:02:03.");
-	return parts.reduce((total, part) => total * 60 + Number(part), 0);
+	const total = parts.reduce((sum, part) => sum * 60 + Number(part), 0);
+	if (!Number.isFinite(total)) usage("--at is too large for a video time.");
+	return total;
 }
 
 /** The image format from its first bytes, as the API checks it. */
@@ -42,25 +44,32 @@ function format(bytes: Uint8Array): string | undefined {
 
 /** Reads and checks an image the way the API will, before any upload. */
 function image(path: string): { bytes: Uint8Array<ArrayBuffer>; type: string } {
+	let size: number;
+	try {
+		size = statSync(path).size;
+	} catch {
+		throw error("file_error", `Could not read ${path}.`, HELP);
+	}
+	// Checked before reading, so an oversized file is never loaded.
+	if (size > MAX_BYTES)
+		throw error(
+			"invalid_image",
+			`${path} is larger than 10 MB; export a smaller JPEG, PNG or WebP.`,
+			HELP,
+			2,
+		);
 	let bytes: Uint8Array<ArrayBuffer>;
 	try {
 		bytes = new Uint8Array(readFileSync(path));
 	} catch {
 		throw error("file_error", `Could not read ${path}.`, HELP);
 	}
-	if (bytes.byteLength > MAX_BYTES)
-		throw error(
-			"invalid_image",
-			`${path} is larger than 10 MB.`,
-			"Export a smaller JPEG, PNG or WebP, then run the command again.",
-			2,
-		);
 	const type = format(bytes);
 	if (!type)
 		throw error(
 			"invalid_image",
-			`${path} is not a JPEG, PNG or WebP image.`,
-			"Export the thumbnail as JPEG, PNG or WebP, then run the command again.",
+			`${path} is not a JPEG, PNG or WebP image; export it as one of those.`,
+			HELP,
 			2,
 		);
 	return { bytes, type };
@@ -208,9 +217,10 @@ async function run(ctx: Context, args: string[], flags: Flags): Promise<void> {
 			hint(`Would set ${result.id} to ${describe(job.change)}`);
 		results.push(result);
 	}
-	// One video: a failure is the command's error, with nothing on stdout.
+	// One video named on the command line: a failure is the command's error,
+	// with nothing on stdout. --dir always reports every result, even one.
 	const [only] = results;
-	if (results.length === 1 && only && !only.ok) throw only.cause;
+	if (flags.dir === undefined && only && !only.ok) throw only.cause;
 	output(
 		results.map(
 			({ cause: _, ...result }: Result & { cause?: unknown }) => result,
@@ -233,8 +243,8 @@ async function run(ctx: Context, args: string[], flags: Flags): Promise<void> {
 	if (failed.length)
 		throw error(
 			"bulk_failed",
-			`${failed.length} of ${results.length} thumbnails failed.`,
-			"Fix or rename the failed files, then run the same command again.",
+			`${failed.length} of ${results.length} thumbnails failed; fix or rename those files and run the command again.`,
+			HELP,
 		);
 }
 

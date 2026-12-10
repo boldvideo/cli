@@ -145,7 +145,15 @@ test("--at sends the frame time in seconds, from seconds or h:mm:ss", async () =
 			},
 		]);
 	}
-	for (const bad of ["1:60", "-3", "1.5:20", "soon", "1:2:3:4", ""])
+	for (const bad of [
+		"1:60",
+		"-3",
+		"1.5:20",
+		"soon",
+		"1:2:3:4",
+		"",
+		"9".repeat(400), // Infinity as a number
+	])
 		expect(() => seconds(bad)).toThrow();
 });
 
@@ -249,4 +257,15 @@ test("a tenant key is refused before anything is read or sent", async () => {
 	});
 	expect(result.status).toBe(3);
 	expect(thumbnailCalls()).toEqual([]);
+});
+
+test("--dir reports a single failing file as a result, not as the command's error", async () => {
+	const dir = join(temporary, "lonely");
+	file("lonely/missing-talk.png", PNG);
+	const result = await run(["--dir", dir]);
+	expect(result.status).toBe(1);
+	expect(JSON.parse(result.stderr).code).toBe("bulk_failed");
+	expect(JSON.parse(result.stdout)).toEqual([
+		expect.objectContaining({ id: "missing-talk", ok: false }),
+	]);
 });
