@@ -70,6 +70,20 @@ the path turns out to be.
 Running an import again is safe. Sources already in the library are skipped, and
 a folder upload continues where it stopped.
 
+## Thumbnails
+
+Name each image after its video's slug (`paid-workshops.png`), check the folder,
+then set them all:
+
+```sh
+boldvideo videos thumbnail --dir ./thumbnails --dry-run
+boldvideo videos thumbnail --dir ./thumbnails
+```
+
+For one video, give its ID and an image, `--at 1:23` for a frame of the video,
+or `--auto` to go back to the automatic thumbnail. Images are JPEG, PNG or WebP,
+at most 10 MB.
+
 ## Ask and search
 
 ```sh

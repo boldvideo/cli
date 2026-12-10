@@ -1,6 +1,6 @@
 {
 	"name": "@boldvideo/cli",
-	"version": "0.2.2",
+	"version": "0.3.0",
 	"description": "Compatibility package for the boldvideo CLI.",
 	"license": "MIT",
 	"repository": {
@@ -20,7 +20,7 @@
 		"node": ">=22"
 	},
 	"dependencies": {
-		"boldvideo": "0.2.2"
+		"boldvideo": "0.3.0"
 	},
 	"publishConfig": {
 		"provenance": true,
