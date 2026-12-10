@@ -990,7 +990,11 @@ test("a terminal shows progress and the result path on stderr, never on stdout",
 	const terminal = await run(["dir", root, "--results", results], {
 		tty: true,
 	});
-	expect(terminal.stdout).toContain("2/2 b.mp4: already uploaded");
+	// The two files upload concurrently, so either can finish second.
+	expect(terminal.stdout).toMatch(/1\/2 [ab]\.mp4: already uploaded/);
+	expect(terminal.stdout).toMatch(/2\/2 [ab]\.mp4: already uploaded/);
+	expect(terminal.stdout).toContain("a.mp4: already uploaded");
+	expect(terminal.stdout).toContain("b.mp4: already uploaded");
 	expect(terminal.stdout).toContain(`Results: ${results}`);
 });
 
