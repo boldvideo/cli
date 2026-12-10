@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-10
+
+- New: `videos thumbnail` sets a video's thumbnail. Give an image (JPEG, PNG or
+  WebP, at most 10 MB), `--at 1:23` for a frame of the video, or `--auto` to go
+  back to the automatic thumbnail. `--dir ./thumbnails` sets one per image,
+  matching each file name to a video slug, UUID or hashid; `--dry-run` checks
+  the images and finds the videos first. Needs an admin key.
+
 ## 0.2.2 — 2026-11-28
 
 - Fixed: `videos update`, `publish`, `unpublish` and `delete` reported

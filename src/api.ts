@@ -39,12 +39,15 @@ export async function request(
 					? { "X-Bold-Admin-Api-Key": options.key }
 					: {}),
 				Accept: "application/json",
-				...(options.body === undefined
+				// FormData sets its own multipart Content-Type with the boundary.
+				...(options.body === undefined || options.body instanceof FormData
 					? {}
 					: { "Content-Type": "application/json" }),
 			},
 			body:
-				options.body === undefined ? undefined : JSON.stringify(options.body),
+				options.body === undefined || options.body instanceof FormData
+					? options.body
+					: JSON.stringify(options.body),
 			redirect: "error",
 			signal,
 		});
